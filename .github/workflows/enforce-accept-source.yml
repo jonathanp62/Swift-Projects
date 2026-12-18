@@ -1,0 +1,28 @@
+# (#)enforce-accept-source.yml 0.1.0   12/18/2026
+#
+# @author   Jonathan Parker
+# @version  0.1.0
+# @since    0.1.0
+#
+# Copyright (c) 2026 by Jonathan Parker. MIT license.
+#
+# This workflow prevents unauthorized merges to the develop branch
+
+name: "Enforce Feature-Only Merges"
+
+on:
+  pull_request:
+    branches:
+      - develop
+
+jobs:
+  check-source-branch:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify that source branch is a feature branch or main
+        # This checks if the source branch starts with 'feature/', 'features/', or is 'main'
+        if: ${{ !startsWith(github.head_ref, 'feature/') && !startsWith(github.head_ref, 'features/') && github.head_ref != 'main' }}
+        run: |
+          echo "ERROR: You can only merge into 'develop' from a 'feature/*', 'features/*', or 'main' branch."
+          echo "Current source branch is: ${{ github.head_ref }}"
+          exit 1
