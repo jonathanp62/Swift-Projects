@@ -5,7 +5,16 @@
 // https://swiftpackageindex.com/apple/swift-argument-parser/documentation
 
 import ArgumentParser
+import Figlet
 
+/// The main command entry point for the Figgy CLI tool.
+///
+/// This struct conforms to `ParsableCommand` and serves as the root command
+/// for the Figgy application. It provides a simple interface for printing
+/// messages with configurable options.
+///
+/// ArgumentParser calls validate() after parsing for any extra checks, then calls run().
+/// commandName sets the name shown in help, which is also the name we’ll install the tool under later.
 @main
 struct Figgy: ParsableCommand {
     // A configuration, stores values that describe the command and its help text
@@ -22,7 +31,7 @@ struct Figgy: ParsableCommand {
     @Option(name: .shortAndLong, help: "The number of times to print the message")
     var count = 1
 
-    // A flag, accepts -u (?) or --uppercase
+    // A flag, accepts only --uppercase
     @Flag(help: "Convert the message to uppercase")
     var uppercase = false
 
@@ -32,7 +41,7 @@ struct Figgy: ParsableCommand {
     // e.g. `figgy hi -c 0` fails with "Please specify a count of at least 1."
     func validate() throws {
         guard count >= 1 else {
-            throw ValidationError("Please specify a count of at least 1.")
+            throw ValidationError("Please specify a count of at least 1")
         }
     }
 
@@ -40,6 +49,10 @@ struct Figgy: ParsableCommand {
     // Usage: don't call this directly, ArgumentParser invokes it for you
     // e.g. `figgy hi -c 3 -u` prints "HI" three times
     func run() throws {
-        print("Hello, Figgy!")
+        let text = uppercase ? message.uppercased() : message
+
+        for _ in 0..<count {
+            Figlet.say(text)
+        }
     }
 }
