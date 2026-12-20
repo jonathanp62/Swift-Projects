@@ -23,7 +23,7 @@ struct Functions: Demo {
     ///   - person: The name of the person
     ///   - day: The day of the week
     /// - Returns: The greeting
-    private func greet(_ person: String, on day: String) -> String {
+    internal func greet(_ person: String, on day: String) -> String {
         // _ is the no argument label
 
         let lunchSpecial = self.getLunchSpecial(day: day)
@@ -34,7 +34,7 @@ struct Functions: Demo {
     /// Return the lunch for the specified day of the week
     /// - Parameter day: The day of the week
     /// - Returns: The lunch special
-    private func getLunchSpecial(day: String) -> String {
+    internal func getLunchSpecial(day: String) -> String {
         let special = switch day {
             case "Sunday":
                 "Eggs and Bacon"
@@ -60,7 +60,7 @@ struct Functions: Demo {
     /// Return a tuple of statistics for the given array of integers
     /// - Parameter scores: An array of integers
     /// - Returns: A tuple with the min, max, and sum of the specified integer array
-    private func calculateStatistics(scores: [Int]) -> (min: Int, max: Int, sum: Int) {
+    internal func calculateStatistics(scores: [Int]) -> (min: Int, max: Int, sum: Int) {
         var min = scores[0]
         
         var max = scores[0]
@@ -80,7 +80,7 @@ struct Functions: Demo {
     }
 
     /// Return fifteen and demonstrate a nested function
-    private func getFifteen() -> Int {
+    internal func getFifteen() -> Int {
         var y = 10
         
         /// Add 5 to 'y'
@@ -95,7 +95,7 @@ struct Functions: Demo {
 
     /// Return an incrementer function
     /// - Returns: A function that takes an Int and returns that value incremented by one
-    private func makeIncrementer() -> ((Int) -> Int) {
+    internal func makeIncrementer() -> ((Int) -> Int) {
         /// A function that increments an integer value
         /// - Parameter number: The value
         /// - Returns: The function
@@ -111,7 +111,7 @@ struct Functions: Demo {
     ///   - list: A list of integers
     ///   - condition: The function that is applied to each number in the list
     /// - Returns: True if at least one number matches the condition
-    private func hasAnyMatches(list: [Int], condition: (Int) -> Bool) -> Bool {
+    internal func hasAnyMatches(list: [Int], condition: (Int) -> Bool) -> Bool {
         for item in list {
             if condition(item) {
                 return true
@@ -124,7 +124,7 @@ struct Functions: Demo {
     /// Return true if the number is less than ten
     /// - Parameter number: A number
     /// - Returns: True if the number is less than ten
-    private func lessThanTen(number: Int) -> Bool {
+    internal func lessThanTen(number: Int) -> Bool {
         return number < 10
     }
 }

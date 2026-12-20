@@ -10,7 +10,7 @@ struct Arrays: Demo {
     /// Update fruits array
     /// - Parameter fruits: The fruits array to update
     /// - Returns: The updated fruits array
-    func updateFruits(fruits: [String]) -> [String] {
+    internal func updateFruits(fruits: [String]) -> [String] {
         var updatedFruits = fruits
 
         // Replace 'limes' with 'grapes'
