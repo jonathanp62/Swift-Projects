@@ -5,12 +5,13 @@ import Foundation
 
 /// Main entry point for the Basics executable
 @main
-struct Basics {
+struct Basics: Demo {
     /// Entry point for the executable
     static func main() {
         let basics = Basics()
 
         basics.run()
+        basics.demo()
     }
 
     /// Run the basics
@@ -19,7 +20,40 @@ struct Basics {
         write(self.output(for: ["Running..."]))
     }
 
+    /// Get the output for the given arguments
+    /// - Parameter arguments: The arguments to get the output for
+    /// - Returns: The output string
     private func output(for arguments: [String]) -> String {
         return arguments.first ?? "No arguments provided"
+    }
+
+    /// Run the demo
+    func demo() {
+        print(self.hello(person: nil))
+        print(self.hello(person: "Jonathan"))
+
+        let demos: [any Demo] = [
+            Variables(),
+            Arrays(),
+            Dictionaries(),
+            ControlFlow(),
+            Functions(),
+            Closures(),
+        ]
+
+        for demo in demos {
+            demo.demo()
+        }
+    }
+
+    /// The hello function
+    /// - Parameter person: The optional name of the person
+    /// - Returns: A personalized greeting string
+    private func hello(person: String?) -> String {
+        guard let person else {
+            return "Hello!"
+        }
+        
+        return "Hello, \(person)!"
     }
 }
