@@ -39,6 +39,7 @@ struct Basics: Demo {
             ControlFlow(),
             Functions(),
             Closures(),
+            ErrorHandling(),
         ]
 
         for demo in demos {
