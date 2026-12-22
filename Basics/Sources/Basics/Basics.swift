@@ -40,6 +40,7 @@ struct Basics: Demo {
             Functions(),
             Closures(),
             ErrorHandling(),
+            Generics(),
         ]
 
         for demo in demos {
