@@ -42,6 +42,7 @@ struct Basics {
             ErrorHandling(),
             Generics(),
             Protocols(),
+            Enumerations(),
         ]
 
         for demo in demos {
