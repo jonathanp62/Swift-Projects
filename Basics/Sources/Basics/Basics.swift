@@ -41,6 +41,7 @@ struct Basics {
             Closures(),
             ErrorHandling(),
             Generics(),
+            Protocols(),
         ]
 
         for demo in demos {
