@@ -43,6 +43,7 @@ struct Basics {
             Generics(),
             Protocols(),
             Enumerations(),
+            Classes(),
         ]
 
         for demo in demos {
