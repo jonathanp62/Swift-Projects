@@ -1,0 +1,11 @@
+Swift-Projects
+--------------
+
+A folder that contains small applications primarily used for learning.
+
+Applications
+~~~~~~~~~~~~
+
+* Basics
+* Figgy
+* Hello
