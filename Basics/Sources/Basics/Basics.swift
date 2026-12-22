@@ -5,7 +5,7 @@ import Foundation
 
 /// Main entry point for the Basics executable
 @main
-struct Basics: Demo {
+struct Basics {
     /// Entry point for the executable
     static func main() {
         let basics = Basics()
@@ -28,7 +28,7 @@ struct Basics: Demo {
     }
 
     /// Run the demo
-    func demo() {
+    private func demo() {
         print(self.hello(person: nil))
         print(self.hello(person: "Jonathan"))
 
@@ -46,6 +46,8 @@ struct Basics: Demo {
         for demo in demos {
             demo.demo()
         }
+
+        self.concurrency()
     }
 
     /// The hello function
@@ -57,5 +59,32 @@ struct Basics: Demo {
         }
         
         return "Hello, \(person)!"
+    }
+
+    /// The concurrency function
+    private func concurrency() {
+        let dispatchGroup = DispatchGroup()
+        let servers = ["primary", "secondary"]
+
+        dispatchGroup.enter()
+        
+        Task.detached {
+            await withTaskGroup(of: Void.self) { taskGroup in
+                for server in servers {
+                    taskGroup.addTask {
+                        await Concurrency.connectUser(to: server)
+                    }
+                }
+            }
+            
+            let serverConnection = ServerConnection()
+            let userID = await serverConnection.connect()
+            
+            print("User ID: \(userID)")
+            
+            dispatchGroup.leave()
+        }
+        
+        dispatchGroup.wait()
     }
 }
