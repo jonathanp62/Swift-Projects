@@ -54,10 +54,9 @@ extension Rank {
     init?(cardNumber: Int) {
         if cardNumber == 14 {
             self = .ace
-        } else if let rank = Rank(rawValue: cardNumber) {   // Use built-in failable initializer
-            self = rank
         } else {
-            return nil
+            guard let rank = Rank(rawValue: cardNumber) else { return nil }
+            self = rank
         }
     }
     

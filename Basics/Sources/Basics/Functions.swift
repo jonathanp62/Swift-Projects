@@ -84,9 +84,12 @@ struct Functions: Demo {
     /// - Parameter scores: An array of integers
     /// - Returns: A tuple with the min, max, and sum of the specified integer array
     internal func calculateStatistics(scores: [Int]) -> (min: Int, max: Int, sum: Int) {
-        var min = scores[0]
-        
-        var max = scores[0]
+        guard let first = scores.first else {
+            return (0, 0, 0)
+        }
+
+        var min = first
+        var max = first
         var sum = 0
 
 

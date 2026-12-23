@@ -51,6 +51,15 @@ func lunchSpecialForUnknownDay() {
 }
 
 @Test
+func calculateStatisticsReturnsZerosForEmptyArray() {
+    let stats = Functions().calculateStatistics(scores: [])
+
+    #expect(stats.min == 0)
+    #expect(stats.max == 0)
+    #expect(stats.sum == 0)
+}
+
+@Test
 func calculateStatisticsReturnsMinMaxSum() {
     let stats = Functions().calculateStatistics(scores: [5, 3, 100, 3, 9])
 

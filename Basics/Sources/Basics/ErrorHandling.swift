@@ -74,14 +74,9 @@ struct ErrorHandling: Demo {
             print("End of print job")   // Prints 5 times
         }
         
-        if printerName == "Never Has Toner" {
-            throw PrinterError.noToner
-        }
-
-        if printerName == "Flames" {
-            throw PrinterError.onFire
-        }
-
+        guard printerName != "Never Has Toner" else { throw PrinterError.noToner }
+        guard printerName != "Flames" else { throw PrinterError.onFire }
+        
         return "Job sent"
     }
 }
