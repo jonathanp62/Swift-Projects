@@ -64,6 +64,7 @@ struct Basics {
             Protocols(),
             Enumerations(),
             Classes(),
+            Optionals(),
         ]
 
         for demo in demos {
