@@ -44,23 +44,27 @@ struct Optionals: Demo {
         print(self.unwrapper("Hello"))
         
         if let result = self.mapToCapitalize(name: "jonathan") {
-            print(result)
+            print(result)   // JONATHAN
         }
 
         if let host = self.getHostFromURL("https://www.google.com") {
-            print(host)
+            print(host)     // www.google.com
         }
-        // Nil coalescing operator
+
+        print(self.stringsToInts(["1", "2", "3", nil, "4", "five"]))    // [1, 2, 3, 4]
+        
+        // Nil coalescing operator and optional chaining
 
         var name: String? = "John"
         var displayName = name ?? "No name"
 
-        print(displayName)
+        print(displayName)      // John
         print(name?.count ?? 0) // Optional chaining - 4
 
         name = nil
         displayName = name ?? "No name"
-        print(displayName)
+
+        print(displayName)      // No name
         print(name?.count ?? 0) // Optional chaining - 0
     }
 
@@ -126,5 +130,16 @@ struct Optionals: Demo {
         return url
             .flatMap { URL(string: $0) }
             .flatMap { $0.host }
+    }
+
+
+    /// Convert an array of optional strings to an array of integers
+    /// - Parameter strings: The array of optional strings to convert
+    /// - Returns: An array of integers
+    internal func stringsToInts(_ strings: [String?]) -> [Int] {
+        // The flatMap unwraps the optional strings and converts them to integers or nils
+        // The compactMap removes the nils and returns an array of integers
+        
+        return strings.compactMap { $0.flatMap { Int($0) } }
     }
 }
