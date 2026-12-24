@@ -37,7 +37,7 @@ class EquilateralTriangle: NamedShape {
         super.numberOfSides = 3
     }
     
-    /// The perimeter property
+    /// The perimeter computed property
     var perimeter: Double {
         get {
             return 3.0 * self.sideLength

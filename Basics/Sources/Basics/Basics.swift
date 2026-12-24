@@ -65,6 +65,7 @@ struct Basics {
             Enumerations(),
             Classes(),
             Optionals(),
+            TypeCasting(),
         ]
 
         for demo in demos {
