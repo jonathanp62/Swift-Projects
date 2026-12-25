@@ -66,6 +66,7 @@ struct Basics {
             Classes(),
             Optionals(),
             TypeCasting(),
+            Properties(),
         ]
 
         for demo in demos {
