@@ -25,8 +25,10 @@
 struct SubscriptMethods: Demo {
     func demo() {       
         self.dailyTasks()
+        self.timesTable()
     }
 
+    /// Daily tasks
     internal func dailyTasks() {
         var myTasks = DailyTasks()
 
@@ -43,6 +45,13 @@ struct SubscriptMethods: Demo {
         for task in myTasks {
             print(task)
         }
+    }
+
+    /// Times table
+    internal func timesTable() {
+        let threeTimesTable = TimesTable(multiplier: 3)
+
+        print("The 5th multiple of 3 is \(threeTimesTable[5])")
     }
 }
 
@@ -72,3 +81,15 @@ extension DailyTasks: Sequence {
     }
 }
 
+/// Times table
+struct TimesTable {
+    let multiplier: Int
+    
+    // If a subscript only needs to retrieve values and not modify them,
+    // you can drop the get and set keywords altogether and write the return
+    // logic directly inside the braces
+
+    subscript(index: Int) -> Int {
+        return multiplier * index
+    }
+}

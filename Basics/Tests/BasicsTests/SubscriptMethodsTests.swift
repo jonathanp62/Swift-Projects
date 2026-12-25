@@ -49,3 +49,14 @@ func sequenceProvidesMapForFree() {
         "WALK DOG", "WORKOUT", "READ BOOK", "MEDITATE", "WATCH TV", "SLEEP",
     ])
 }
+
+@Test(arguments: [
+    (3, 5, 15),
+    (3, 0, 0),
+    (3, -2, -6),
+    (7, 4, 28),
+    (12, 12, 144),
+])
+func timesTableReturnsMultiple(multiplier: Int, index: Int, expected: Int) {
+    #expect(TimesTable(multiplier: multiplier)[index] == expected)
+}
