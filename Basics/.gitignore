@@ -23,6 +23,7 @@
 
 .DS_Store
 /.build
+/.vscode
 /Packages
 xcuserdata/
 DerivedData/
