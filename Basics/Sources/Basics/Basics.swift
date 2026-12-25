@@ -1,4 +1,4 @@
-// (#)Basics.swift  0.1.0   12/22/2026
+// (#)Basics.swift  0.1.0   12/25/2026
 // 
 // MIT License
 // 
@@ -67,6 +67,7 @@ struct Basics {
             Optionals(),
             TypeCasting(),
             Properties(),
+            SubscriptMethods(),
         ]
 
         for demo in demos {
