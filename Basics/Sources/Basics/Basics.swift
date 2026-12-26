@@ -69,6 +69,7 @@ struct Basics {
             Properties(),
             SubscriptMethods(),
             Ranges(),
+            Stride(),
         ]
 
         for demo in demos {
