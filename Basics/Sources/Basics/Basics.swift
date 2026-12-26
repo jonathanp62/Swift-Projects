@@ -70,6 +70,7 @@ struct Basics {
             SubscriptMethods(),
             Ranges(),
             Stride(),
+            InOutParameters(),
         ]
 
         for demo in demos {
