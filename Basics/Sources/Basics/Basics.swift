@@ -68,6 +68,7 @@ struct Basics {
             TypeCasting(),
             Properties(),
             SubscriptMethods(),
+            Ranges(),
         ]
 
         for demo in demos {
