@@ -28,6 +28,8 @@ import Foundation
 struct Bootstrap {
     /// Entry point for the executable
     static func main() {
-        Application().application()
+        let arguments = Array(CommandLine.arguments.dropFirst())   // Drop the first argument (the program name)
+
+        Application().application(arguments: arguments)
     }
 }
