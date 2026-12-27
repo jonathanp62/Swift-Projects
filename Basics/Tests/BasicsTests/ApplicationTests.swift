@@ -1,4 +1,4 @@
-// BasicsTests.swift  0.1.0   12/22/2026
+// ApplicationTests.swift  0.1.0   12/22/2026
 // 
 // MIT License
 // 
@@ -29,7 +29,7 @@ import Testing
 func runPrintsRunning() {
     var captured: [String] = []
 
-    Basics().run { captured.append($0) }
+    Application().run { captured.append($0) }
 
     #expect(captured == ["Running..."])
 }

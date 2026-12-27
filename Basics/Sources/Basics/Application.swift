@@ -1,4 +1,4 @@
-// (#)Basics.swift  0.1.0   12/25/2026
+// (#)Application.swift  0.1.0   12/25/2026
 // 
 // MIT License
 // 
@@ -25,13 +25,13 @@ import Foundation
 
 /// Main entry point for the Basics executable
 @main
-struct Basics {
+struct Application {
     /// Entry point for the executable
     static func main() {
-        let basics = Basics()
+        let application = Application()
 
-        basics.run()
-        basics.demo()
+        application.run()
+        application.demo()
     }
 
     /// Run the basics
