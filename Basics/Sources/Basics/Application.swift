@@ -23,19 +23,16 @@
 
 import Foundation
 
-/// Main entry point for the Basics executable
-@main
+/// The application that runs the basics
 struct Application {
-    /// Entry point for the executable
-    static func main() {
-        let application = Application()
-
-        application.run()
-        application.demo()
+    /// Begin execution of the application
+    func application() {
+        self.run()
+        self.demo()
     }
 
     /// Run the basics
-    func run(write: (String) -> Void = { print($0) }) {
+    internal func run(write: (String) -> Void = { print($0) }) {
         // Make run write through a closure so the test can capture the output
         write(self.output(for: ["Running..."]))
     }
