@@ -72,6 +72,7 @@ struct Application {
             Stride(),
             InOutParameters(),
             Where(),
+            StructsVsClasses(),
         ]
 
         guard let demoName else {
