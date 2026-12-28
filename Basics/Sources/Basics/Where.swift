@@ -114,7 +114,7 @@ struct Where: Demo {
             throw error
         } catch let printerError as PrinterError where printerError == .onFire {
             return "Fire emergency"
-        } catch let printerError as PrinterError {
+        } catch is PrinterError {
             return "Non-fire printer error"
         } catch {
             return "Not a printer error"
