@@ -73,6 +73,7 @@ struct Application {
             InOutParameters(),
             Where(),
             StructsVsClasses(),
+            ARC(),
         ]
 
         guard let demoName else {
