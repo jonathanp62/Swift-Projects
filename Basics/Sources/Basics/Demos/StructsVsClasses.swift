@@ -1,4 +1,4 @@
-// (#)Stride.swift  0.1.0   12/28/2026
+// (#)StructsVsClasses.swift  0.1.0   12/28/2026
 // 
 // MIT License
 // 
