@@ -69,6 +69,7 @@ struct StructsVsClasses: Demo {
         self.classEqualityAndIdentity()
         self.structEquality()
         self.classHashing()
+        self.copyOnWrite()
     }
 
     /// Class equality and identity demo
@@ -116,6 +117,24 @@ struct StructsVsClasses: Demo {
         
         print(servers.count) // 2 (different hash values, configA and configC are equals and have the same hash)
     }
+
+
+    /// Copy-on-write demo
+    internal func copyOnWrite() {
+        let boxA = CopyOnWriteBox("Initial Payload")
+        var boxB = boxA // Both share the same StorageBox instance
+
+        print(boxB.value) // Read-only: no copy triggered
+
+        boxB.value = "Updated Payload" // Prints: "Shared reference detected..."
+
+        print("boxB:", boxB.value) // "Updated Payload"
+
+        boxB.value = "Updated Again"   // Prints: "Unique reference..."
+
+        print("boxA:", boxA.value) // "Initial Payload"
+        print("boxB:", boxB.value) // "Updated Again"
+    }
 }
 
 /// Server configuration class used for identity and equality checks
@@ -158,4 +177,43 @@ class ServerConfig: Hashable {
 struct ComputerConfig: Equatable {
     /// Name of the computer
     var name: String
+}
+
+/// Storage box for generic type
+private final class StorageBox<T> {
+    /// Value stored in the box
+    var value: T
+    
+    /// Initialize with value
+    /// - Parameter value: Value to store
+    init(_ value: T) { self.value = value }
+}
+
+/// Copy-on-write box for generic type
+struct CopyOnWriteBox<T> {
+    /// Storage box for the value
+    private var storage: StorageBox<T>
+
+    /// Initialize with value
+    /// - Parameter value: Value to store
+    init(_ value: T) {
+        self.storage = StorageBox(value)
+    }
+
+    /// Value stored in the box
+    var value: T {
+        get { storage.value }
+        set {
+            // Check if any other struct variable points to this StorageBox
+            if !isKnownUniquelyReferenced(&storage) {
+                print("Shared reference detected -> Copying new value to a new storage box")
+
+                storage = StorageBox(newValue)
+            } else {
+                print("Unique reference -> Mutating new value in the same storage box")
+
+                storage.value = newValue
+            }
+        }
+    }
 }
