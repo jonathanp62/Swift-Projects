@@ -93,3 +93,8 @@ func hasAnyMatches() {
 func lessThanTenCheck(number: Int, expected: Bool) {
     #expect(Functions().lessThanTen(number: number) == expected)
 }
+
+@Test(arguments: [(9, 2, 18), (0, 0, 0), (11, 10, 110)])
+func multiplyByCheck(number: Int, by: Int, expected: Int) {
+    #expect(Functions().multipleBy(number: number, by: by) == expected)
+}

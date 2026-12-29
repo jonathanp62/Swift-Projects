@@ -39,6 +39,7 @@ struct Functions: Demo {
         let numbers = [20, 19, 7, 12]
         
         print(self.hasAnyMatches(list: numbers, condition: self.lessThanTen)) // True
+        print(self.multipleBy(number: 3, by: 4))    // Sadly the order of the parameters cannot be varied
     }
 
     /// Return a greeting to the person with today's lunch special
@@ -152,5 +153,14 @@ struct Functions: Demo {
     /// - Returns: True if the number is less than ten
     internal func lessThanTen(number: Int) -> Bool {
         return number < 10
+    }
+
+    /// A multiplier function
+    /// - Parameters:
+    ///   - number: A number
+    ///   - by: Another number
+    /// - Returns: The product of the two numbers
+    internal func multipleBy(number x: Int, by y: Int) -> Int {
+        return x * y
     }
 }
