@@ -83,13 +83,12 @@ struct Application {
 
         // Variable demoName is unwrapped and in scope for the rest of the function
 
-        print("Running demo: \(demoName)")
-
         // demo is typed as any Demo — the existential box, not the concrete type
         // type(of: demo) unwraps the box and returns the concrete type at runtime: Ranges.self, Arrays.self, etc.
         // String(describing:) converts the type to a string for comparison
 
-        for demo in demos where String(describing: type(of: demo)) == demoName {
+        for demo in demos where demo.name == demoName {
+            print(demo.title())
             demo.demo()
         }
     }
@@ -103,6 +102,7 @@ struct Application {
         print(self.hello(person: "Jonathan"))
 
         for demo in demos {
+            print(demo.title())
             demo.demo()
         }
 
