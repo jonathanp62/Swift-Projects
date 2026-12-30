@@ -93,7 +93,7 @@ struct Application {
         }
     }
 
-    /// Run all demos
+    /// Run all demos plus concurrency and sneaky demo
     /// - Parameter demos: The demos to run
     private func all(demos: [any Demo]) {
         print(self.hello(person: nil))
