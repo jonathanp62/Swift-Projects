@@ -74,6 +74,7 @@ struct Application {
             Where(),
             StructsVsClasses(),
             ARC(),
+            AssociatedTypes(),
         ]
 
         guard let demoName else {
