@@ -42,8 +42,11 @@
 
 /// The Demo protocol
 protocol Demo {
-    /// Run the demo
+    /// Run the demo - requirement
     func demo()
+
+    /// The name of the demo - requirement - dynamically dispatched
+    var name: String { get }
 }
 
 /// Members below are extension-only: shared defaults dispatched statically.

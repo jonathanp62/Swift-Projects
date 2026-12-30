@@ -41,6 +41,7 @@ func sharedReferenceDelaysDeallocation() {
     var ship: LeakyShip? = LeakyShip(name: "Serenity")
     weak let observer = ship
     var backup = ship
+    var _ = backup  // Read backup to eliminate unused variable warning
 
     ship = nil
     #expect(observer != nil)    // Still alive — backup holds it

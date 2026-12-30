@@ -96,8 +96,6 @@ struct Application {
     /// Run all demos
     /// - Parameter demos: The demos to run
     private func all(demos: [any Demo]) {
-        print("Running all demos")
-
         print(self.hello(person: nil))
         print(self.hello(person: "Jonathan"))
 
@@ -107,6 +105,7 @@ struct Application {
         }
 
         self.concurrency()
+        self.sneaky()
     }
 
     /// The hello function
@@ -145,5 +144,28 @@ struct Application {
         }
         
         dispatchGroup.wait()
+    }
+
+    /// The sneaky function
+    private func sneaky() {
+        let concrete = SneakyDemo()
+        let boxed: any Demo = concrete
+
+        print(concrete.title()) // A Sneaky Demo
+        print(boxed.title())    // ==========Running demo: SneakyDemo==========
+    }
+}
+
+/// A sneaky demo used to demonstrate shadowing
+struct SneakyDemo: Demo {
+    /// The title of the demo
+    /// - Returns: The title of the demo
+    func title() -> String {
+        return "A Sneaky Demo"
+    }
+    
+    /// The demo function
+    func demo() {
+        print("Running demo: SneakyDemo")
     }
 }
