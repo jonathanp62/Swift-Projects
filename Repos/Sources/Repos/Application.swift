@@ -27,7 +27,8 @@ import Foundation
 struct Application {
     /// Run the application with the given arguments
     /// - Parameter arguments: The arguments to run the application with
-    func application(arguments: [String]) {
-        print("Hello, soon to be new repos app!")
+    func application(arguments: CommandLineArguments) {
+        print("Begin handling directory \(arguments.directory)...")
+        print("...Done handling directory \(arguments.directory)")
     }
 }

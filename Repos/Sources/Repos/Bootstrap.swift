@@ -26,8 +26,32 @@ import ArgumentParser
 /// Main entry point for the application
 @main
 struct Bootstrap: ParsableCommand {
-    /// Entry point for the executable
-    static func main() {
-        Application().application(arguments: [])
+    // A configuration, stores values that describe the command and its help text
+    static let configuration = CommandConfiguration(
+        commandName: "repos",
+        abstract: "A Repos Git CLI tool"
+    )
+
+    // The directory or folder to operate on
+    @Argument(help: "The directory or folder to operate on")
+    var directory: String
+
+    // A validation check, runs automatically after parsing and before run()
+    // Throw a ValidationError to reject bad input and exit with an error message
+    // Usage: don't call this directly, ArgumentParser invokes it for you
+    // e.g. `figgy hi -c 0` fails with "Please specify a count of at least 1."
+    func validate() throws {
+        guard !directory.isEmpty else {
+            throw ValidationError("Please specify a directory or folder to operate on")
+        }
+    }
+
+    // The main entry point, runs after validation
+    // Usage: don't call this directly, ArgumentParser invokes it for you
+    // e.g. `repos /path/to/directory` will call this method
+    func run() throws {
+        let commandLineArgs = CommandLineArguments(directory: directory)
+        
+        Application().application(arguments: commandLineArgs)
     }
 }
