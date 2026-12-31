@@ -25,10 +25,17 @@
 
 import Foundation
 import Testing
+
 @testable import Repos
+
+/// Serializes stdout capture so parallel tests don't race on fd 1
+private let stdoutCaptureLock = NSLock()
 
 /// Redirects stdout to a pipe while `body` runs and returns what was printed
 private func captureStdout(_ body: () -> Void) -> String {
+    stdoutCaptureLock.lock()
+    defer { stdoutCaptureLock.unlock() }
+
     let pipe = Pipe()
     let original = dup(FileHandle.standardOutput.fileDescriptor)
     dup2(pipe.fileHandleForWriting.fileDescriptor, FileHandle.standardOutput.fileDescriptor)
@@ -44,10 +51,16 @@ private func captureStdout(_ body: () -> Void) -> String {
 struct ApplicationTests {
     @Test func printsBeginAndDoneForDirectory() {
         let output = captureStdout {
-            Application().application(arguments: CommandLineArguments(directory: "/tmp"))
+            try? Application().application(arguments: CommandLineArguments(directory: "/tmp"))
         }
-        #expect(output.contains("Begin handling directory /tmp..."))
-        #expect(output.contains("...Done handling directory /tmp"))
+        #expect(output.contains("Begin handling directory /tmp ..."))
+        #expect(output.contains("... Done handling directory /tmp"))
+    }
+
+    @Test func throwsForMissingDirectory() {
+        #expect(throws: ApplicationError.directoryNotFound("/no/such/path")) {
+            try Application().application(arguments: CommandLineArguments(directory: "/no/such/path"))
+        }
     }
 
     @Test func runPrintsBeginAndDoneForDirectory() throws {
@@ -55,7 +68,7 @@ struct ApplicationTests {
         let output = captureStdout {
             try? command.run()
         }
-        #expect(output.contains("Begin handling directory /var..."))
-        #expect(output.contains("...Done handling directory /var"))
+        #expect(output.contains("Begin handling directory /var ..."))
+        #expect(output.contains("... Done handling directory /var"))
     }
 }

@@ -52,6 +52,6 @@ struct Bootstrap: ParsableCommand {
     func run() throws {
         let commandLineArgs = CommandLineArguments(directory: directory)
         
-        Application().application(arguments: commandLineArgs)
+        try Application().application(arguments: commandLineArgs)
     }
 }
