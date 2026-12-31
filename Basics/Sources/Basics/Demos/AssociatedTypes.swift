@@ -76,6 +76,14 @@ struct AssociatedTypes: Demo {
         // Test the contains method
         print("Contains 'Hello': \(strings.contains("Hello"))")
         print("Contains 'Swift': \(strings.contains("Swift"))")
+
+        // Test the isTop method
+        print("Is top 'World': \(strings.isTop("World"))")
+        print("Is top 'Hello': \(strings.isTop("Hello"))")
+
+        // Test the isBottom method
+        print("Is bottom 'Hello': \(strings.isBottom("Hello"))")
+        print("Is bottom 'World': \(strings.isBottom("World"))")
     }
 
     /// The compiler knows this ALWAYS returns an `IntStack`, 
@@ -122,6 +130,9 @@ protocol Container {
     
     /// Get an item at a specific index
     subscript(i: Int) -> Item { get }
+
+    /// Return true if the container is empty
+    func isEmpty() -> Bool
 }
 
 extension Container where Item: Equatable {
@@ -156,6 +167,12 @@ struct IntStack: Container {
     subscript(i: Int) -> Int {
         items[i]
     }
+
+    /// Check if the stack is empty
+    /// - Returns: True if the stack is empty, false otherwise
+    func isEmpty() -> Bool {
+        return count == 0
+    }
 }
 
 /// A generic stack that conforms to the Container protocol
@@ -181,6 +198,27 @@ struct Stack<Element>: Container {
     subscript(i: Int) -> Element {
         items[i]
     }
+
+    /// Check if the stack is empty
+    /// - Returns: True if the stack is empty, false otherwise
+    func isEmpty() -> Bool {
+        return count == 0
+    }
 }
 
-// TODO: Constrained extensions — extension Stack where Element: Equatable adds isTop(_:); you did this on Range/Sequence, now on your own type.
+/// Extension for Stack with Equatable elements
+extension Stack where Element: Equatable {    
+    /// Check if the top item is equal to the given item
+    /// - Parameter item: The item to compare with the top item
+    /// - Returns: True if the top item is equal to the given item, false otherwise
+    func isTop(_ item: Element) -> Bool {
+        return !isEmpty() && self[count - 1] == item
+    }
+
+    /// Check if the bottom item is equal to the given item
+    /// - Parameter item: The item to compare with the bottom item
+    /// - Returns: True if the bottom item is equal to the given item, false otherwise
+    func isBottom(_ item: Element) -> Bool {
+        return !isEmpty() && self[0] == item
+    }
+}

@@ -52,7 +52,29 @@ struct Application {
 
     /// Run the demo
     private func demo(demoName: String?) {
-        let demos: [any Demo] = [
+        let demos: [any Demo] = self.registerDemos()
+
+        guard let demoName else {
+            self.all(demos: demos)
+            return
+        }
+
+        // Variable demoName is unwrapped and in scope for the rest of the function
+
+        // demo is typed as any Demo — the existential box, not the concrete type
+        // type(of: demo) unwraps the box and returns the concrete type at runtime: Ranges.self, Arrays.self, etc.
+        // String(describing:) converts the type to a string for comparison
+
+        for demo in demos where demo.name == demoName {
+            print(demo.title())
+            demo.demo()
+        }
+    }
+
+    /// Register all demos
+    /// - Returns: An array of all demos
+    private func registerDemos() -> [any Demo] {
+        return [
             Variables(),
             Arrays(),
             Dictionaries(),
@@ -76,24 +98,8 @@ struct Application {
             ARC(),
             AssociatedTypes(),
         ]
-
-        guard let demoName else {
-            self.all(demos: demos)
-            return
-        }
-
-        // Variable demoName is unwrapped and in scope for the rest of the function
-
-        // demo is typed as any Demo — the existential box, not the concrete type
-        // type(of: demo) unwraps the box and returns the concrete type at runtime: Ranges.self, Arrays.self, etc.
-        // String(describing:) converts the type to a string for comparison
-
-        for demo in demos where demo.name == demoName {
-            print(demo.title())
-            demo.demo()
-        }
     }
-
+    
     /// Run all demos plus concurrency and sneaky demo
     /// - Parameter demos: The demos to run
     private func all(demos: [any Demo]) {
