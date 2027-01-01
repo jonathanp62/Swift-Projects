@@ -31,12 +31,16 @@ struct Application {
     func application(arguments: CommandLineArguments) throws {
         print("Handling \(arguments.directory)")
 
-        try self.handleDirectory(directory: arguments.directory)
+        try self.handleDirectory(
+            directory: arguments.directory,
+            uncommitted: arguments.uncommitted
+        )
     }
 
     /// Handle a directory by finding all Git repositories within it
     /// - Parameter directory: The directory to handle
-    internal func handleDirectory(directory: String) throws {
+    /// - Parameter uncommitted: Whether to show only repositories with uncommitted changes
+    internal func handleDirectory(directory: String, uncommitted: Bool) throws {
         let gitRepositoryFinder = GitRepositoryFinder()
         let repositories = try gitRepositoryFinder.find(directory: directory)
         let rootComponents = gitRepositoryFinder.expandedPath(directory: directory).pathComponents
@@ -63,6 +67,8 @@ struct Application {
             )
         }
 
-        TablePrinter().print(repos: statuses)
+        let shownStatuses: [RepoStatus] = uncommitted ? statuses.filter { $0.changes > 0 } : statuses
+        
+        TablePrinter().print(repos: shownStatuses)
     }
 }

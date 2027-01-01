@@ -22,5 +22,6 @@
 // SOFTWARE.
 
 struct CommandLineArguments {
-    let directory: String
+    var directory: String
+    var uncommitted: Bool
 }

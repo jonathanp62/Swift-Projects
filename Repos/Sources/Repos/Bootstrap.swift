@@ -36,6 +36,10 @@ struct Bootstrap: ParsableCommand {
     @Argument(help: "The directory or folder to operate on")
     var directory: String
 
+    // When specified, only show repositories with uncommitted changes
+    @Flag(help: "Show only repositories with uncommitted changes")
+    var uncommitted: Bool = false
+
     // A validation check, runs automatically after parsing and before run()
     // Throw a ValidationError to reject bad input and exit with an error message
     // Usage: don't call this directly, ArgumentParser invokes it for you
@@ -50,7 +54,10 @@ struct Bootstrap: ParsableCommand {
     // Usage: don't call this directly, ArgumentParser invokes it for you
     // e.g. `repos /path/to/directory` will call this method
     func run() throws {
-        let commandLineArgs = CommandLineArguments(directory: directory)
+        let commandLineArgs = CommandLineArguments(
+            directory: directory,
+            uncommitted: uncommitted
+        )
         
         try Application().application(arguments: commandLineArgs)
     }
