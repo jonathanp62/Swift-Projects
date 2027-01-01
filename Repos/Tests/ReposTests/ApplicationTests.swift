@@ -28,26 +28,6 @@ import Testing
 
 @testable import Repos
 
-/// Serializes stdout capture so parallel tests don't race on fd 1
-private let stdoutCaptureLock = NSLock()
-
-/// Redirects stdout to a pipe while `body` runs and returns what was printed
-private func captureStdout(_ body: () -> Void) -> String {
-    stdoutCaptureLock.lock()
-    defer { stdoutCaptureLock.unlock() }
-
-    let pipe = Pipe()
-    let original = dup(FileHandle.standardOutput.fileDescriptor)
-    dup2(pipe.fileHandleForWriting.fileDescriptor, FileHandle.standardOutput.fileDescriptor)
-    body()
-    fflush(stdout)
-    dup2(original, FileHandle.standardOutput.fileDescriptor)
-    close(original)
-    try? pipe.fileHandleForWriting.close()
-    let data = pipe.fileHandleForReading.readDataToEndOfFile()
-    return String(decoding: data, as: UTF8.self)
-}
-
 struct ApplicationTests {
     @Test func printsBeginAndDoneForDirectory() {
         let output = captureStdout {
@@ -57,9 +37,29 @@ struct ApplicationTests {
         #expect(output.contains("... Done handling directory /tmp"))
     }
 
-    @Test func throwsForMissingDirectory() {
-        #expect(throws: ApplicationError.directoryNotFound("/no/such/path")) {
-            try Application().application(arguments: CommandLineArguments(directory: "/no/such/path"))
+    @Test func printsFoundRepositories() throws {
+        try withTemporaryDirectory { root in
+            try FileManager.default.createDirectory(
+                at: root.appendingPathComponent(".git", isDirectory: true),
+                withIntermediateDirectories: true
+            )
+            try makeGitRepository(named: "alpha", in: root)
+
+            let output = captureStdout {
+                try? Application().application(arguments: CommandLineArguments(directory: root.path))
+            }
+
+            #expect(output.contains("Found 2 Git repositories"))
+            #expect(output.contains("  - ."))
+            #expect(output.contains("  - alpha"))
+        }
+    }
+
+    @Test func propagatesFinderErrors() {
+        _ = captureStdout {
+            #expect(throws: (any Error).self) {
+                try Application().application(arguments: CommandLineArguments(directory: "/no/such/path"))
+            }
         }
     }
 

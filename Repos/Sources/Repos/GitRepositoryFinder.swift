@@ -1,0 +1,108 @@
+// (#)GitRepositoryFinder.swift  0.1.0   01/01/2027
+// 
+// MIT License
+// 
+// Copyright (c) 2026 Jonathan M. Parker
+// 
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in all
+// copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+// SOFTWARE.
+
+import Foundation
+
+/// A struct that finds Git repositories within a directory
+struct GitRepositoryFinder {
+    /// Find all Git repositories within a directory
+    /// - Parameter directory: The directory to search
+    /// - Returns: A sorted array of URLs to Git repositories
+    func find(directory: String) throws -> [URL] {
+        let rootURL = self.expandedPath(directory: directory)
+        let fileManager = FileManager.default
+
+        var repositories: [URL] = []
+        var isDirectory: ObjCBool = false
+
+        guard fileManager.fileExists(atPath: rootURL.path, isDirectory: &isDirectory) else {
+            throw GitRepositoryFinderError.directoryNotFound(directory)
+        }
+
+        guard isDirectory.boolValue else {
+            throw GitRepositoryFinderError.notADirectory(directory)
+        }
+
+        // Check if the starting folder itself is a Git repository
+
+        if self.isGitRepository(at: rootURL, fileManager: fileManager) {
+            repositories.append(rootURL)
+        }
+
+        // Check subdirectories for Git repositories
+
+        guard let enumerator = fileManager.enumerator(
+            at: rootURL,
+            includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
+        ) else {
+            throw GitRepositoryFinderError.cannotEnumerate(directory)
+        }
+
+        for case let itemURL as URL in enumerator {
+            let resourceValues = try itemURL.resourceValues(forKeys: [.isDirectoryKey])
+
+            guard resourceValues.isDirectory == true else { continue }
+            
+            if self.isGitRepository(at: itemURL, fileManager: fileManager) {
+                repositories.append(itemURL)    
+                
+                // Stop descending into this repo's subfolders (like .git or src/)
+
+                enumerator.skipDescendants()
+            }
+        }
+
+        // Sort alphabetically by folder name (Finder-style)
+        
+        return repositories.sorted {
+            $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending
+        }
+    }
+
+    /// Expand the given directory path into its canonical URL
+    /// - Parameter directory: The directory path to expand
+    /// - Returns: The canonical directory URL with symlinks resolved
+    internal func expandedPath(directory: String) -> URL {
+        let url = URL(filePath: directory, directoryHint: .isDirectory).standardizedFileURL
+
+        guard let resolved = realpath(url.path, nil) else {
+            return url
+        }
+
+        defer { free(resolved) }
+
+        return URL(filePath: String(cString: resolved), directoryHint: .isDirectory)
+    }
+
+    /// Check if the given URL is a Git repository
+    /// - Parameters:
+    ///   - url: The URL to check
+    ///   - fileManager: The file manager to use
+    /// - Returns: True if the URL is a Git repository, false otherwise
+    private func isGitRepository(at url: URL, fileManager: FileManager) -> Bool {
+        let gitURL = url.appendingPathComponent(".git")
+
+        return fileManager.fileExists(atPath: gitURL.path)
+    }
+}

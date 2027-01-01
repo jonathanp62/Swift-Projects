@@ -1,8 +1,8 @@
-// (#)ApplicationError.swift  0.1.0   12/31/2026
+// (#)GitRepositoryFinderError.swift  0.1.0   01/01/2027
 // 
 // MIT License
 // 
-// Copyright (c) 2026 Jonathan M. Parker
+// Copyright (c) 2027 Jonathan M. Parker
 // 
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // in the Software without restriction, including without limitation the rights
@@ -23,8 +23,8 @@
 
 import Foundation
 
-/// Errors that can occur while running the application
-enum ApplicationError: Error, Equatable {
+/// Errors that can occur while running the finding Git repositories
+enum GitRepositoryFinderError: Error, Equatable {
     /// The given path does not exist
     case directoryNotFound(String)
     /// The given path exists but is not a directory
@@ -33,7 +33,8 @@ enum ApplicationError: Error, Equatable {
     case cannotEnumerate(String)
 }
 
-extension ApplicationError: LocalizedError {
+/// Localized error description for GitRepositoryFinderError
+extension GitRepositoryFinderError: LocalizedError {
     var errorDescription: String? {
         switch self {
             case .directoryNotFound(let path):
