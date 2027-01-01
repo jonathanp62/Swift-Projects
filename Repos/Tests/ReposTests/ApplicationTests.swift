@@ -31,7 +31,7 @@ import Testing
 struct ApplicationTests {
     @Test func printsHandlingForDirectory() {
         let output = captureStdout {
-            try? Application().application(arguments: CommandLineArguments(directory: "/tmp"))
+            try? Application().application(arguments: CommandLineArguments(directory: "/tmp", uncommitted: false))
         }
         #expect(output.contains("Handling /tmp"))
     }
@@ -45,7 +45,7 @@ struct ApplicationTests {
             try makeGitRepository(named: "alpha", in: root)
 
             let output = captureStdout {
-                try? Application().application(arguments: CommandLineArguments(directory: root.path))
+                try? Application().application(arguments: CommandLineArguments(directory: root.path, uncommitted: false))
             }
 
             #expect(output.contains("Found 2 Git repositories"))
@@ -58,7 +58,7 @@ struct ApplicationTests {
     @Test func propagatesFinderErrors() {
         _ = captureStdout {
             #expect(throws: (any Error).self) {
-                try Application().application(arguments: CommandLineArguments(directory: "/no/such/path"))
+                try Application().application(arguments: CommandLineArguments(directory: "/no/such/path", uncommitted: false))
             }
         }
     }
@@ -75,6 +75,93 @@ struct ApplicationTests {
             #expect(output.contains("Handling"))
             #expect(output.contains("REPO"))
             #expect(output.contains("alpha"))
+        }
+    }
+
+    // MARK: - visible(statuses:uncommitted:)
+
+    private let clean = RepoStatus(name: "tidy", branch: "main", changes: 0, ahead: 0, behind: 0)
+    private let dirty = RepoStatus(name: "messy", branch: "main", changes: 3, ahead: nil, behind: nil)
+
+    @Test func visibleReturnsAllWhenUncommittedIsFalse() {
+        let shown = Application().visible(statuses: [clean, dirty], uncommitted: false)
+        #expect(shown.map(\.name) == ["tidy", "messy"])
+    }
+
+    @Test func visibleReturnsOnlyChangedWhenUncommittedIsTrue() {
+        let shown = Application().visible(statuses: [clean, dirty], uncommitted: true)
+        #expect(shown.map(\.name) == ["messy"])
+    }
+
+    @Test func visibleReturnsEmptyWhenAllCleanAndUncommittedIsTrue() {
+        #expect(Application().visible(statuses: [clean, clean], uncommitted: true).isEmpty)
+    }
+
+    @Test(arguments: [false, true])
+    func visibleReturnsEmptyForNoStatuses(uncommitted: Bool) {
+        #expect(Application().visible(statuses: [], uncommitted: uncommitted).isEmpty)
+    }
+
+    @Test func visiblePreservesOrderOfChangedRepositories() {
+        let first = RepoStatus(name: "first", branch: "main", changes: 1, ahead: nil, behind: nil)
+        let second = RepoStatus(name: "second", branch: "main", changes: 2, ahead: nil, behind: nil)
+        let shown = Application().visible(statuses: [second, clean, first], uncommitted: true)
+        #expect(shown.map(\.name) == ["second", "first"])
+    }
+
+    // MARK: - --uncommitted end to end
+
+    /// Creates a committed, clean repository "tidy" and one with an untracked file "messy"
+    private func makeTidyAndMessyRepositories(in root: URL) throws {
+        let tidy = root.appendingPathComponent("tidy", isDirectory: true)
+        let messy = root.appendingPathComponent("messy", isDirectory: true)
+
+        for repository in [tidy, messy] {
+            try FileManager.default.createDirectory(at: repository, withIntermediateDirectories: true)
+            try git(["init", "--quiet"], in: repository)
+            try gitCommitFile(named: "README", message: "Initial commit", in: repository)
+        }
+
+        try Data().write(to: messy.appendingPathComponent("untracked.txt"))
+    }
+
+    @Test func uncommittedHidesCleanRepositories() throws {
+        try withTemporaryDirectory { root in
+            try makeTidyAndMessyRepositories(in: root)
+
+            let output = captureStdout {
+                try? Application().application(arguments: CommandLineArguments(directory: root.path, uncommitted: true))
+            }
+
+            #expect(output.contains("messy"))
+            #expect(!output.contains("tidy"))
+        }
+    }
+
+    @Test func withoutUncommittedShowsAllRepositories() throws {
+        try withTemporaryDirectory { root in
+            try makeTidyAndMessyRepositories(in: root)
+
+            let output = captureStdout {
+                try? Application().application(arguments: CommandLineArguments(directory: root.path, uncommitted: false))
+            }
+
+            #expect(output.contains("messy"))
+            #expect(output.contains("tidy"))
+        }
+    }
+
+    @Test func runWithUncommittedFlagHidesCleanRepositories() throws {
+        try withTemporaryDirectory { root in
+            try makeTidyAndMessyRepositories(in: root)
+
+            let command = try Bootstrap.parse([root.path, "--uncommitted"])
+            let output = captureStdout {
+                try? command.run()
+            }
+
+            #expect(output.contains("messy"))
+            #expect(!output.contains("tidy"))
         }
     }
 }

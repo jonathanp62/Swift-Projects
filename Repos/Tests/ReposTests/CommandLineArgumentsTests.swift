@@ -28,18 +28,18 @@ import Testing
 
 struct CommandLineArgumentsTests {
     @Test func storesDirectory() {
-        let arguments = CommandLineArguments(directory: "/usr/local")
+        let arguments = CommandLineArguments(directory: "/usr/local", uncommitted: false)
         #expect(arguments.directory == "/usr/local")
     }
 
     @Test func directoryIsMutable() {
-        var arguments = CommandLineArguments(directory: "/a")
+        var arguments = CommandLineArguments(directory: "/a", uncommitted: false)
         arguments.directory = "/b"
         #expect(arguments.directory == "/b")
     }
 
     @Test func emptyDirectoryIsAllowed() {
-        let arguments = CommandLineArguments(directory: "")
+        let arguments = CommandLineArguments(directory: "", uncommitted: false)
         #expect(arguments.directory.isEmpty)
     }
 }

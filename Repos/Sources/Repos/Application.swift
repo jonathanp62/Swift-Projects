@@ -67,8 +67,19 @@ struct Application {
             )
         }
 
-        let shownStatuses: [RepoStatus] = uncommitted ? statuses.filter { $0.changes > 0 } : statuses
+        let shownStatuses: [RepoStatus] = self.visible(
+            statuses: statuses,
+            uncommitted: uncommitted
+        )
         
         TablePrinter().print(repos: shownStatuses)
+    }
+
+    /// Filter repositories based on whether they have uncommitted changes
+    /// - Parameter statuses: The repository statuses to filter
+    /// - Parameter uncommitted: Whether to show only repositories with uncommitted changes
+    /// - Returns: The filtered repository statuses
+    internal func visible(statuses: [RepoStatus], uncommitted: Bool) -> [RepoStatus] {
+        uncommitted ? statuses.filter { $0.changes > 0 } : statuses
     }
 }
