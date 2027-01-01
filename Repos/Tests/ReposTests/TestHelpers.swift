@@ -68,3 +68,34 @@ func makeGitRepository(named name: String, in root: URL) throws -> URL {
 
     return repository
 }
+
+/// Runs git with the given arguments inside `url` and fails on a non-zero exit
+func git(_ arguments: [String], in url: URL) throws {
+    let process = Process()
+
+    process.executableURL = URL(filePath: "/usr/bin/git")
+    process.arguments = ["-C", url.path] + arguments
+    process.standardOutput = FileHandle.nullDevice
+    process.standardError = FileHandle.nullDevice
+
+    try process.run()
+    process.waitUntilExit()
+
+    guard process.terminationStatus == 0 else {
+        throw NSError(
+            domain: "ReposTests.git",
+            code: Int(process.terminationStatus),
+            userInfo: [NSLocalizedDescriptionKey: "git \(arguments.joined(separator: " ")) failed"]
+        )
+    }
+}
+
+/// Commits a file inside a repository using a fixed test identity
+func gitCommitFile(named name: String, message: String, in url: URL) throws {
+    try Data().write(to: url.appendingPathComponent(name))
+    try git(["add", name], in: url)
+    try git(
+        ["-c", "user.name=Tests", "-c", "user.email=tests@example.com", "commit", "-m", message],
+        in: url
+    )
+}

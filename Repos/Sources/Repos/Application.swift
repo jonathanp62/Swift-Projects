@@ -29,7 +29,7 @@ struct Application {
     /// - Parameter arguments: The arguments to run the application with
     /// - Throws: An ``ApplicationError`` if the directory cannot be handled
     func application(arguments: CommandLineArguments) throws {
-        print("Handling directory \(arguments.directory)")
+        print("Handling \(arguments.directory)")
 
         try self.handleDirectory(directory: arguments.directory)
     }
@@ -43,7 +43,7 @@ struct Application {
 
         print("Found \(repositories.count) Git repositories")
 
-        for repository in repositories {
+        let statuses = repositories.map { repository -> RepoStatus in
             let components = repository.pathComponents
             var name = repository.path
 
@@ -52,7 +52,17 @@ struct Application {
                 name = relative.isEmpty ? "." : relative.joined(separator: "/")
             }
 
-            print("  - \(name)")
+            let info = try? GitRepositoryInspector().inspect(repository: repository)
+
+            return RepoStatus(
+                name: name,
+                branch: info?.branch ?? "?",
+                changes: info?.changes ?? 0,
+                ahead: info?.ahead,
+                behind: info?.behind
+            )
         }
+
+        TablePrinter().print(repos: statuses)
     }
 }

@@ -29,15 +29,14 @@ import Testing
 @testable import Repos
 
 struct ApplicationTests {
-    @Test func printsBeginAndDoneForDirectory() {
+    @Test func printsHandlingForDirectory() {
         let output = captureStdout {
             try? Application().application(arguments: CommandLineArguments(directory: "/tmp"))
         }
-        #expect(output.contains("Begin handling directory /tmp ..."))
-        #expect(output.contains("... Done handling directory /tmp"))
+        #expect(output.contains("Handling /tmp"))
     }
 
-    @Test func printsFoundRepositories() throws {
+    @Test func printsRepositoryStatusTable() throws {
         try withTemporaryDirectory { root in
             try FileManager.default.createDirectory(
                 at: root.appendingPathComponent(".git", isDirectory: true),
@@ -50,8 +49,9 @@ struct ApplicationTests {
             }
 
             #expect(output.contains("Found 2 Git repositories"))
-            #expect(output.contains("  - ."))
-            #expect(output.contains("  - alpha"))
+            #expect(output.contains("REPO"))
+            #expect(output.contains("BRANCH"))
+            #expect(output.contains("alpha"))
         }
     }
 
@@ -63,12 +63,18 @@ struct ApplicationTests {
         }
     }
 
-    @Test func runPrintsBeginAndDoneForDirectory() throws {
-        let command = try Bootstrap.parse(["/var"])
-        let output = captureStdout {
-            try? command.run()
+    @Test func runPrintsStatusTable() throws {
+        try withTemporaryDirectory { root in
+            try makeGitRepository(named: "alpha", in: root)
+
+            let command = try Bootstrap.parse([root.path])
+            let output = captureStdout {
+                try? command.run()
+            }
+
+            #expect(output.contains("Handling"))
+            #expect(output.contains("REPO"))
+            #expect(output.contains("alpha"))
         }
-        #expect(output.contains("Begin handling directory /var ..."))
-        #expect(output.contains("... Done handling directory /var"))
     }
 }

@@ -22,5 +22,5 @@
 // SOFTWARE.
 
 struct CommandLineArguments {
-    var directory: String
+    let directory: String
 }

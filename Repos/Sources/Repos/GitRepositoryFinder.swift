@@ -2,7 +2,7 @@
 // 
 // MIT License
 // 
-// Copyright (c) 2026 Jonathan M. Parker
+// Copyright (c) 2027 Jonathan M. Parker
 // 
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // in the Software without restriction, including without limitation the rights
