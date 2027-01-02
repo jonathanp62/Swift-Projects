@@ -28,47 +28,47 @@ import Testing
 @testable import Repos
 
 struct GitRepositoryInspectorTests {
-    @Test func throwsForNonRepository() throws {
-        try withTemporaryDirectory { root in
-            #expect(throws: GitRepositoryInspectorError.self) {
-                try GitRepositoryInspector().inspect(repository: root)
+    @Test func throwsForNonRepository() async throws {
+        try await withTemporaryDirectory { root in
+            await #expect(throws: GitRepositoryInspectorError.self) {
+                try await GitRepositoryInspector().inspect(repository: root)
             }
         }
     }
 
-    @Test func inspectsCleanRepository() throws {
-        try withTemporaryDirectory { root in
+    @Test func inspectsCleanRepository() async throws {
+        try await withTemporaryDirectory { root in
             try git(["init", "-b", "main"], in: root)
 
-            let status = try GitRepositoryInspector().inspect(repository: root)
+            let status = try await GitRepositoryInspector().inspect(repository: root)
             #expect(status.branch == "main")
             #expect(status.changes == 0)
         }
     }
 
-    @Test func countsChangedAndUntrackedFiles() throws {
-        try withTemporaryDirectory { root in
+    @Test func countsChangedAndUntrackedFiles() async throws {
+        try await withTemporaryDirectory { root in
             try git(["init", "-b", "main"], in: root)
             try Data().write(to: root.appendingPathComponent("a.txt"))
             try Data().write(to: root.appendingPathComponent("b.txt"))
 
-            let status = try GitRepositoryInspector().inspect(repository: root)
+            let status = try await GitRepositoryInspector().inspect(repository: root)
             #expect(status.changes == 2)
         }
     }
 
-    @Test func noUpstreamReportsNilAheadAndBehind() throws {
-        try withTemporaryDirectory { root in
+    @Test func noUpstreamReportsNilAheadAndBehind() async throws {
+        try await withTemporaryDirectory { root in
             try git(["init", "-b", "main"], in: root)
 
-            let status = try GitRepositoryInspector().inspect(repository: root)
+            let status = try await GitRepositoryInspector().inspect(repository: root)
             #expect(status.ahead == nil)
             #expect(status.behind == nil)
         }
     }
 
-    @Test func reportsAheadAndBehindCounts() throws {
-        try withTemporaryDirectory { root in
+    @Test func reportsAheadAndBehindCounts() async throws {
+        try await withTemporaryDirectory { root in
             let remote = root.appendingPathComponent("remote.git")
             let repository = root.appendingPathComponent("repo")
             let other = root.appendingPathComponent("other")
@@ -88,9 +88,26 @@ struct GitRepositoryInspectorTests {
             // A local commit leaves repo one ahead as well
             try gitCommitFile(named: "c.txt", message: "local commit", in: repository)
 
-            let status = try GitRepositoryInspector().inspect(repository: repository)
+            let status = try await GitRepositoryInspector().inspect(repository: repository)
             #expect(status.ahead == 1)
             #expect(status.behind == 1)
+        }
+    }
+
+    @Test func inspectsRepositoriesConcurrently() async throws {
+        try await withTemporaryDirectory { root in
+            let clean = root.appendingPathComponent("clean")
+            let dirty = root.appendingPathComponent("dirty")
+
+            try git(["init", "-b", "main", clean.path], in: root)
+            try git(["init", "-b", "main", dirty.path], in: root)
+            try Data().write(to: dirty.appendingPathComponent("a.txt"))
+
+            async let cleanStatus = GitRepositoryInspector().inspect(repository: clean)
+            async let dirtyStatus = GitRepositoryInspector().inspect(repository: dirty)
+
+            #expect(try await cleanStatus.changes == 0)
+            #expect(try await dirtyStatus.changes == 1)
         }
     }
 }

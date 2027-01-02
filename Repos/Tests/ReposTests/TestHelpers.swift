@@ -56,6 +56,17 @@ func withTemporaryDirectory(_ body: (URL) throws -> Void) throws {
     try body(root)
 }
 
+/// Async variant of ``withTemporaryDirectory(_:)`` for tests that await inside `body`
+func withTemporaryDirectory(_ body: (URL) async throws -> Void) async throws {
+    let root = FileManager.default.temporaryDirectory
+        .appendingPathComponent("ReposTests-\(UUID().uuidString)", isDirectory: true)
+
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: root) }
+
+    try await body(root)
+}
+
 /// Creates a Git repository (a directory containing a .git directory) under root
 @discardableResult
 func makeGitRepository(named name: String, in root: URL) throws -> URL {

@@ -27,6 +27,22 @@ import Foundation
 
 /// A struct that inspects a Git repository's status
 struct GitRepositoryInspector {
+    /// Inspect a Git repository without blocking the caller's thread
+    ///
+    /// The blocking git process runs on a global dispatch queue so it doesn't tie up
+    /// a thread in Swift's cooperative pool while it waits.
+    /// - Parameter url: The URL of the repository to inspect
+    /// - Returns: The branch name, number of changed/untracked files, and the
+    ///   ahead/behind counts relative to the upstream branch (nil if no upstream)
+    /// - Throws: A ``GitRepositoryInspectorError`` if git cannot inspect the repository
+    func inspect(repository url: URL) async throws -> (branch: String, changes: Int, ahead: Int?, behind: Int?) {
+        try await withCheckedThrowingContinuation { continuation in
+            DispatchQueue.global().async {
+                continuation.resume(with: Result { try self.inspect(repository: url) })
+            }
+        }
+    }
+
     /// Inspect a Git repository's branch, changes, and ahead/behind counts
     /// - Parameter url: The URL of the repository to inspect
     /// - Returns: The branch name, number of changed/untracked files, and the
