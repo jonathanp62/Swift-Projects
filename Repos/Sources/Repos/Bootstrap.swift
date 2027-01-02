@@ -25,7 +25,7 @@ import ArgumentParser
 
 /// Main entry point for the application
 @main
-struct Bootstrap: ParsableCommand {
+struct Bootstrap: AsyncParsableCommand {
     // A configuration, stores values that describe the command and its help text
     static let configuration = CommandConfiguration(
         commandName: "repos",
@@ -53,12 +53,12 @@ struct Bootstrap: ParsableCommand {
     // The main entry point, runs after validation
     // Usage: don't call this directly, ArgumentParser invokes it for you
     // e.g. `repos /path/to/directory` will call this method
-    func run() throws {
+    func run() async throws {
         let commandLineArgs = CommandLineArguments(
             directory: directory,
             uncommitted: uncommitted
         )
         
-        try Application().application(arguments: commandLineArgs)
+        try await Application().application(arguments: commandLineArgs)
     }
 }

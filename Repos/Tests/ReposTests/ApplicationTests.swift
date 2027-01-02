@@ -28,24 +28,25 @@ import Testing
 
 @testable import Repos
 
+@Suite(.serialized)
 struct ApplicationTests {
-    @Test func printsHandlingForDirectory() {
-        let output = captureStdout {
-            try? Application().application(arguments: CommandLineArguments(directory: "/tmp", uncommitted: false))
+    @Test func printsHandlingForDirectory() async {
+        let output = await captureStdout {
+            try? await Application().application(arguments: CommandLineArguments(directory: "/tmp", uncommitted: false))
         }
         #expect(output.contains("Handling /tmp"))
     }
 
-    @Test func printsRepositoryStatusTable() throws {
-        try withTemporaryDirectory { root in
+    @Test func printsRepositoryStatusTable() async throws {
+        try await withTemporaryDirectory { root in
             try FileManager.default.createDirectory(
                 at: root.appendingPathComponent(".git", isDirectory: true),
                 withIntermediateDirectories: true
             )
             try makeGitRepository(named: "alpha", in: root)
 
-            let output = captureStdout {
-                try? Application().application(arguments: CommandLineArguments(directory: root.path, uncommitted: false))
+            let output = await captureStdout {
+                try? await Application().application(arguments: CommandLineArguments(directory: root.path, uncommitted: false))
             }
 
             #expect(output.contains("Found 2 Git repositories"))
@@ -55,21 +56,21 @@ struct ApplicationTests {
         }
     }
 
-    @Test func propagatesFinderErrors() {
-        _ = captureStdout {
-            #expect(throws: (any Error).self) {
-                try Application().application(arguments: CommandLineArguments(directory: "/no/such/path", uncommitted: false))
+    @Test func propagatesFinderErrors() async {
+        _ = await captureStdout {
+            await #expect(throws: (any Error).self) {
+                try await Application().application(arguments: CommandLineArguments(directory: "/no/such/path", uncommitted: false))
             }
         }
     }
 
-    @Test func runPrintsStatusTable() throws {
-        try withTemporaryDirectory { root in
+    @Test func runPrintsStatusTable() async throws {
+        try await withTemporaryDirectory { root in
             try makeGitRepository(named: "alpha", in: root)
 
             let command = try Bootstrap.parse([root.path])
-            let output = captureStdout {
-                try? command.run()
+            let output = await captureStdout {
+                try? await command.run()
             }
 
             #expect(output.contains("Handling"))
@@ -125,12 +126,12 @@ struct ApplicationTests {
         try Data().write(to: messy.appendingPathComponent("untracked.txt"))
     }
 
-    @Test func uncommittedHidesCleanRepositories() throws {
-        try withTemporaryDirectory { root in
+    @Test func uncommittedHidesCleanRepositories() async throws {
+        try await withTemporaryDirectory { root in
             try makeTidyAndMessyRepositories(in: root)
 
-            let output = captureStdout {
-                try? Application().application(arguments: CommandLineArguments(directory: root.path, uncommitted: true))
+            let output = await captureStdout {
+                try? await Application().application(arguments: CommandLineArguments(directory: root.path, uncommitted: true))
             }
 
             #expect(output.contains("messy"))
@@ -138,12 +139,12 @@ struct ApplicationTests {
         }
     }
 
-    @Test func withoutUncommittedShowsAllRepositories() throws {
-        try withTemporaryDirectory { root in
+    @Test func withoutUncommittedShowsAllRepositories() async throws {
+        try await withTemporaryDirectory { root in
             try makeTidyAndMessyRepositories(in: root)
 
-            let output = captureStdout {
-                try? Application().application(arguments: CommandLineArguments(directory: root.path, uncommitted: false))
+            let output = await captureStdout {
+                try? await Application().application(arguments: CommandLineArguments(directory: root.path, uncommitted: false))
             }
 
             #expect(output.contains("messy"))
@@ -151,13 +152,13 @@ struct ApplicationTests {
         }
     }
 
-    @Test func runWithUncommittedFlagHidesCleanRepositories() throws {
-        try withTemporaryDirectory { root in
+    @Test func runWithUncommittedFlagHidesCleanRepositories() async throws {
+        try await withTemporaryDirectory { root in
             try makeTidyAndMessyRepositories(in: root)
 
             let command = try Bootstrap.parse([root.path, "--uncommitted"])
-            let output = captureStdout {
-                try? command.run()
+            let output = await captureStdout {
+                try? await command.run()
             }
 
             #expect(output.contains("messy"))

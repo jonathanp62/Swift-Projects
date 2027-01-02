@@ -28,10 +28,10 @@ struct Application {
     /// Run the application with the given arguments
     /// - Parameter arguments: The arguments to run the application with
     /// - Throws: An ``ApplicationError`` if the directory cannot be handled
-    func application(arguments: CommandLineArguments) throws {
+    func application(arguments: CommandLineArguments) async throws {
         print("Handling \(arguments.directory)")
 
-        try self.handleDirectory(
+        try await self.handleDirectory(
             directory: arguments.directory,
             uncommitted: arguments.uncommitted
         )
@@ -40,14 +40,16 @@ struct Application {
     /// Handle a directory by finding all Git repositories within it
     /// - Parameter directory: The directory to handle
     /// - Parameter uncommitted: Whether to show only repositories with uncommitted changes
-    internal func handleDirectory(directory: String, uncommitted: Bool) throws {
+    internal func handleDirectory(directory: String, uncommitted: Bool) async throws {
         let gitRepositoryFinder = GitRepositoryFinder()
         let repositories = try gitRepositoryFinder.find(directory: directory)
         let rootComponents = gitRepositoryFinder.expandedPath(directory: directory).pathComponents
 
         print("Found \(repositories.count) Git repositories")
 
-        let statuses = repositories.map { repository -> RepoStatus in
+        var statuses: [RepoStatus] = []
+
+        for repository in repositories {
             let components = repository.pathComponents
             var name = repository.path
 
@@ -56,15 +58,15 @@ struct Application {
                 name = relative.isEmpty ? "." : relative.joined(separator: "/")
             }
 
-            let info = try? GitRepositoryInspector().inspect(repository: repository)
+            let info = try? await GitRepositoryInspector().inspect(repository: repository)
 
-            return RepoStatus(
+            statuses.append(RepoStatus(
                 name: name,
                 branch: info?.branch ?? "?",
                 changes: info?.changes ?? 0,
                 ahead: info?.ahead,
                 behind: info?.behind
-            )
+            ))
         }
 
         let shownStatuses: [RepoStatus] = self.visible(

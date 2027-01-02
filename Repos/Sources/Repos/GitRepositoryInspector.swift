@@ -38,17 +38,18 @@ struct GitRepositoryInspector {
     func inspect(repository url: URL) async throws -> (branch: String, changes: Int, ahead: Int?, behind: Int?) {
         try await withCheckedThrowingContinuation { continuation in
             DispatchQueue.global().async {
-                continuation.resume(with: Result { try self.inspect(repository: url) })
+                continuation.resume(with: Result { try self.inspectSynchronously(repository: url) })
             }
         }
     }
 
-    /// Inspect a Git repository's branch, changes, and ahead/behind counts
+    /// Inspect a Git repository's branch, changes, and ahead/behind counts,
+    /// blocking the current thread until git exits
     /// - Parameter url: The URL of the repository to inspect
     /// - Returns: The branch name, number of changed/untracked files, and the
     ///   ahead/behind counts relative to the upstream branch (nil if no upstream)
     /// - Throws: A ``GitRepositoryInspectorError`` if git cannot inspect the repository
-    func inspect(repository url: URL) throws -> (branch: String, changes: Int, ahead: Int?, behind: Int?) {
+    private func inspectSynchronously(repository url: URL) throws -> (branch: String, changes: Int, ahead: Int?, behind: Int?) {
         let process = Process()
         let pipe = Pipe()
 

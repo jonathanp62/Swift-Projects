@@ -25,18 +25,15 @@
 
 import Foundation
 
-/// Serializes stdout capture so parallel tests don't race on fd 1
-private let stdoutCaptureLock = NSLock()
-
 /// Redirects stdout to a pipe while `body` runs and returns what was printed
-func captureStdout(_ body: () -> Void) -> String {
-    stdoutCaptureLock.lock()
-    defer { stdoutCaptureLock.unlock() }
-
+///
+/// Stdout is shared by the whole process, so callers must not capture concurrently;
+/// put tests that use this in a `@Suite(.serialized)` suite.
+func captureStdout(_ body: () async -> Void) async -> String {
     let pipe = Pipe()
     let original = dup(FileHandle.standardOutput.fileDescriptor)
     dup2(pipe.fileHandleForWriting.fileDescriptor, FileHandle.standardOutput.fileDescriptor)
-    body()
+    await body()
     fflush(stdout)
     dup2(original, FileHandle.standardOutput.fileDescriptor)
     close(original)
